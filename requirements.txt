@@ -1,10 +1,10 @@
-streamlit>=1.50
+streamlit>=1.45
 pandas
-numpy==2.4.4
-scipy==1.17.1
-scikit-learn==1.8.0
-joblib==1.5.3
-openpyxl==3.1.5
+numpy>=2.0,<3.0
+scipy>=1.14,<2.0
+scikit-learn>=1.8,<1.9
+joblib>=1.4
+openpyxl>=3.1
 PySastrawi==1.2.1
 requests
-youtube-comment-downloader==0.1.84
+youtube-comment-downloader>=0.1.80
