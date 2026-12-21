@@ -17,7 +17,7 @@ Aplikasi web berbasis Streamlit ini merupakan implementasi sistem klasifikasi ko
 ## Struktur repositori
 
 ```text
-klasifikasi-Komentar-Toxic-Karhutla/
+SKRIPSI/
 ├── streamlit_app.py           # Antarmuka utama aplikasi web Streamlit
 ├── requirements.txt           # Daftar dependensi Python
 ├── .streamlit/
@@ -43,8 +43,8 @@ klasifikasi-Komentar-Toxic-Karhutla/
 ## Menjalankan secara lokal
 
 ```bash
-git clone https://github.com/Rival1190/klasifikasi-Komentar-Toxic-Karhutla.git
-cd klasifikasi-Komentar-Toxic-Karhutla
+git clone https://github.com/Rival1190/SKRIPSI.git
+cd SKRIPSI
 pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
@@ -52,6 +52,6 @@ streamlit run streamlit_app.py
 ## Deploy ke Streamlit Community Cloud
 
 1. Buka https://share.streamlit.io lalu pilih **Create app** > **Deploy a public app from GitHub**.
-2. Isi **Repository** dengan `Rival1190/klasifikasi-Komentar-Toxic-Karhutla`, **Branch** `main`, dan **Main file path** `streamlit_app.py`.
+2. Isi **Repository** dengan `Rival1190/SKRIPSI`, **Branch** `main`, dan **Main file path** `streamlit_app.py`.
 3. Buka **Advanced settings**, pilih **Python version: 3.11**, lalu klik **Deploy**.
 4. *(Opsional)* Untuk pengambilan komentar YouTube memakai YouTube Data API v3, tambahkan `YOUTUBE_API_KEY = "API_KEY_ANDA"` pada **App settings > Secrets**.
