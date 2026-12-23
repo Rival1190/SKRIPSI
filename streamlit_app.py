@@ -491,6 +491,15 @@ def parse_video_id(url_or_id: str) -> str:
         raise ValueError(f"ID video YouTube tidak dikenali dari masukan: {s}")
 
 
+def _set_single_text(val: str) -> None:
+    st.session_state.single_text = val
+
+
+def _open_in_single_tester(text: str) -> None:
+    st.session_state.single_text = text
+    st.session_state.nav_page = "Uji Komentar MNB"
+
+
 # ---------- Inisialisasi Status Aplikasi ----------
 clf = get_classifier()
 report = clf.get_report()
@@ -612,9 +621,7 @@ if page == "Uji Komentar MNB":
     with left:
         c_top1, c_top2 = st.columns([3, 1])
         c_top1.markdown("**Teks komentar YouTube**")
-        if c_top2.button("Kosongkan", use_container_width=True):
-            st.session_state.single_text = ""
-            st.rerun()
+        c_top2.button("Kosongkan", width="stretch", on_click=_set_single_text, args=("",))
 
         st.text_area(
             "Teks komentar",
@@ -627,11 +634,15 @@ if page == "Uji Komentar MNB":
         st.caption("Coba contoh nyata dari komentar video karhutla (-W8l4tLeLwY):")
         pcols = st.columns(2)
         for idx, (lbl, sample_txt) in enumerate(PRESETS.items()):
-            if pcols[idx % 2].button(lbl, use_container_width=True, key=f"preset_{idx}"):
-                st.session_state.single_text = sample_txt
-                st.rerun()
+            pcols[idx % 2].button(
+                lbl,
+                width="stretch",
+                key=f"preset_{idx}",
+                on_click=_set_single_text,
+                args=(sample_txt,),
+            )
 
-        st.button("Klasifikasikan komentar", type="primary", use_container_width=False)
+        st.button("Klasifikasikan komentar", type="primary", width="content")
 
     res = clf.predict_single(st.session_state.single_text)
     with right:
@@ -784,7 +795,7 @@ elif page == "Eksplorasi & Pelabelan":
         start_i = (st.session_state.ds_page - 1) * per_page
         page_rows = filtered[start_i : start_i + per_page]
 
-        if a2.button("Setujui saran halaman ini", use_container_width=True):
+        if a2.button("Setujui saran halaman ini", width="stretch"):
             updated = 0
             for pr in page_rows:
                 if not pr["label"]:
@@ -793,7 +804,7 @@ elif page == "Eksplorasi & Pelabelan":
             st.success(f"Menetapkan {updated} label manual dari saran awal pada halaman ini.")
             st.rerun()
 
-        if a3.button("Siapkan unduhan Excel (.xlsx)", use_container_width=True):
+        if a3.button("Siapkan unduhan Excel (.xlsx)", width="stretch"):
             enriched_all = clf.predict_batch(dataset_rows, text_key="komentar_asli")
             st.session_state.ds_export_xlsx = build_export_xlsx(enriched_all, is_dataset=True)
             st.session_state.ds_export_csv = build_export_csv(enriched_all, is_dataset=True)
@@ -804,7 +815,7 @@ elif page == "Eksplorasi & Pelabelan":
                 st.session_state.ds_export_xlsx,
                 "dataset_karhutla_mnb.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
+                width="stretch",
                 type="primary",
             )
 
@@ -834,7 +845,7 @@ elif page == "Eksplorasi & Pelabelan":
                         for r in enriched_page
                     ]
                 )
-                st.dataframe(tbl_df, use_container_width=True, hide_index=True, height=470)
+                st.dataframe(tbl_df, width="stretch", hide_index=True, height=470)
 
             with m_right:
                 row_choices = [f"#{r['no']} - {r.get('author', '')}" for r in enriched_page]
@@ -874,20 +885,22 @@ elif page == "Eksplorasi & Pelabelan":
 
                 st.write("")
                 b1, b2, b3 = st.columns(3)
-                if b1.button("Tandai Toxic", use_container_width=True, key="btn_mark_tox"):
+                if b1.button("Tandai Toxic", width="stretch", key="btn_mark_tox"):
                     orig_ref["label"] = "toxic"
                     st.rerun()
-                if b2.button("Tandai Non-Toxic", use_container_width=True, key="btn_mark_safe"):
+                if b2.button("Tandai Non-Toxic", width="stretch", key="btn_mark_safe"):
                     orig_ref["label"] = "non_toxic"
                     st.rerun()
-                if b3.button("Kosongkan", use_container_width=True, key="btn_mark_clear"):
+                if b3.button("Kosongkan", width="stretch", key="btn_mark_clear"):
                     orig_ref["label"] = ""
                     st.rerun()
 
-                if st.button("Buka di Uji Komentar MNB", use_container_width=True):
-                    st.session_state.single_text = sel_row.get("komentar_asli", "")
-                    st.session_state.nav_page = "Uji Komentar MNB"
-                    st.rerun()
+                st.button(
+                    "Buka di Uji Komentar MNB",
+                    width="stretch",
+                    on_click=_open_in_single_tester,
+                    args=(sel_row.get("komentar_asli", ""),),
+                )
 
 # =========================================================================
 # MODUL 3: BATCH CSV & YOUTUBE
@@ -912,7 +925,7 @@ elif page == "Batch CSV & YouTube":
         if src_mode == "Unggah CSV / Excel":
             up_file = st.file_uploader("Berkas komentar (.csv atau .xlsx)", type=["csv", "xlsx", "txt"])
             custom_col = st.text_input("Nama kolom komentar (opsional)", placeholder="komentar_asli")
-            if up_file and st.button("Proses & Klasifikasikan Batch", type="primary", use_container_width=True):
+            if up_file and st.button("Proses & Klasifikasikan Batch", type="primary", width="stretch"):
                 try:
                     rows_input, used_col = read_upload(up_file, custom_col)
                     source_info = f"Berkas: `{up_file.name}` (kolom: `{used_col}`)"
@@ -921,7 +934,7 @@ elif page == "Batch CSV & YouTube":
         else:
             yt_url = st.text_input("Tautan atau ID Video YouTube", value="https://www.youtube.com/watch?v=-W8l4tLeLwY")
             yt_limit = st.selectbox("Batas maksimum komentar", [100, 300, 1000], index=1)
-            if st.button("Ambil & Klasifikasikan Batch", type="primary", use_container_width=True):
+            if st.button("Ambil & Klasifikasikan Batch", type="primary", width="stretch"):
                 try:
                     vid = parse_video_id(yt_url)
                     api_key = os.environ.get("YOUTUBE_API_KEY", "")
@@ -988,7 +1001,7 @@ elif page == "Batch CSV & YouTube":
                 build_export_xlsx(batch_res, is_dataset=False),
                 "hasil_klasifikasi_mnb.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
+                width="stretch",
                 type="primary",
             )
             d2.download_button(
@@ -996,7 +1009,7 @@ elif page == "Batch CSV & YouTube":
                 build_export_csv(batch_res, is_dataset=False),
                 "hasil_klasifikasi_mnb.csv",
                 "text/csv",
-                use_container_width=True,
+                width="stretch",
             )
 
             b_view = st.radio("Filter pratinjau", ["Semua", "Toxic", "Non-Toxic"], horizontal=True)
@@ -1016,7 +1029,7 @@ elif page == "Batch CSV & YouTube":
                 df_batch = df_batch[df_batch["Prediksi"] == b_view]
             st.dataframe(
                 df_batch,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 height=380,
                 column_config={
@@ -1109,7 +1122,7 @@ else:
                 for k in ("standard", "smote")
             ]
         )
-        st.dataframe(comp_df, use_container_width=True, hide_index=True)
+        st.dataframe(comp_df, width="stretch", hide_index=True)
 
         total_u = max(1, ds_stats["total_used"])
         tox_cells = max(1, round((ds_stats["toxic_count"] / total_u) * 100))
@@ -1185,7 +1198,7 @@ else:
     c_opt1, c_opt2, c_opt3 = st.columns([1.4, 1.1, 1.3])
     tr_stop = c_opt1.checkbox("Stopword Removal Sastrawi (Jaga Negasi)", value=bool(cfg["use_stopwords"]))
     tr_stem = c_opt2.checkbox("Stemming Sastrawi", value=bool(cfg["use_stemming"]))
-    if c_opt3.button("Latih & Perbarui Model", type="primary", use_container_width=True):
+    if c_opt3.button("Latih & Perbarui Model", type="primary", width="stretch"):
         if not dataset_rows:
             st.error("Dataset tidak tersedia untuk pelatihan ulang.")
         else:
