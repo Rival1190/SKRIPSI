@@ -7,15 +7,15 @@
     "use_stemming": false,
     "active_scenario": "smote",
     "vocab_size": 3572,
-    "trained_at": "2026-12-21 20:55:24"
+    "trained_at": "2026-12-23 16:01:55"
   },
   "dataset": {
     "label_mode": "mixed",
     "total_used": 2791,
     "toxic_count": 187,
     "non_toxic_count": 2604,
-    "manual_used": 26,
-    "fallback_used": 2765
+    "manual_used": 27,
+    "fallback_used": 2764
   },
   "scenarios": {
     "standard": {

@@ -1,44 +1,38 @@
 # Klasifikasi Komentar Toxic pada Konten YouTube Bertema Karhutla Menggunakan Multinomial Naive Bayes (Studi Kasus: Kanal Ferry Irwandi)
 
-Aplikasi web berbasis Streamlit ini merupakan implementasi sistem klasifikasi komentar *toxic* dan *non-toxic* untuk penelitian skripsi pada konten YouTube bertema kebakaran hutan dan lahan (karhutla) di kanal **Ferry Irwandi** (ID video: `-W8l4tLeLwY`). Pemodelan menggunakan algoritma **Multinomial Naive Bayes** dengan ekstraksi fitur **TF-IDF** (*unigram-bigram*) dan penanganan ketidakseimbangan kelas **SMOTE** khusus pada data latih.
+Aplikasi web berbasis Streamlit ini merupakan implementasi lengkap (4 modul, tema visual *Gambut & Asap*) dari sistem klasifikasi komentar *toxic* dan *non-toxic* untuk penelitian skripsi pada konten YouTube bertema kebakaran hutan dan lahan (karhutla) di kanal **Ferry Irwandi** (ID video: `-W8l4tLeLwY`). Pemodelan menggunakan algoritma **Multinomial Naive Bayes** dengan ekstraksi fitur **TF-IDF** (*unigram-bigram*) dan penanganan ketidakseimbangan kelas **SMOTE** khusus pada data latih.
 
-## Fitur utama
+## Fitur utama (4 modul)
 
-1. **Uji Komentar**
-   - Mengklasifikasikan satu komentar berbahasa Indonesia secara langsung menjadi `Toxic` atau `Non-Toxic`.
-   - Menampilkan probabilitas kedua kelas (`P(Toxic | X)` dan `P(Non-Toxic | X)`), selisih *log-likelihood*, tahapan prapemrosesan teks (*case folding*, pembersihan URL/mention/emoji, dekode *leetspeak*, normalisasi slang, serta *stopword removal* Sastrawi yang mempertahankan kata negasi seperti *tidak, bukan, jangan, belum*), dan kontribusi *log-odds* tiap kata.
-2. **Klasifikasi Massal**
-   - Mendukung unggahan berkas `.csv` atau `.xlsx` (mendeteksi kolom komentar secara otomatis) serta pengambilan komentar langsung dari tautan atau ID video YouTube.
-   - Dilengkapi opsi penyaringan Tahap 1 (menghapus komentar pemilik kanal, spam, tautan, emoji murni, duplikat, dan satu kata tanpa konteks), filter hasil, serta tombol unduh `.csv`.
-3. **Evaluasi Model**
-   - Membandingkan performa **MNB Standar** ($\alpha = 1,0$ tanpa SMOTE) dan **MNB + TF-IDF & SMOTE** ($\alpha = 0,2$) pada pembagian data uji terstratifikasi.
-   - Menampilkan *Confusion Matrix* 2x2 (*TP, FN, FP, TN*), Akurasi, Presisi, *Recall*, F1-Score, Macro F1, serta 12 fitur kata/frasa penciri terkuat untuk kelas *Toxic* dan *Non-Toxic*.
+1. **Uji Komentar MNB**
+   - Prediksi satu komentar berbahasa Indonesia lengkap dengan skor probabilitas `P(Toxic | X)` dan `P(Non-Toxic | X)`, selisih *log-likelihood*, jejak 3 tahap prapemrosesan Sastrawi (pelestari kata negasi *tidak, bukan, jangan, belum*), dan kontribusi bobot *log-odds* tiap kata.
+2. **Eksplorasi & Pelabelan**
+   - Menelusuri 2.791 komentar bersih (`dataset_tahap1_filtered.csv`) dengan filter kategori, pencarian, paginasi, panel inspeksi komentar, verifikasi label manual langsung pada sesi aktif, serta unduhan hasil berformat `.xlsx` dan `.csv`.
+3. **Batch CSV & YouTube**
+   - Unggah berkas `.csv`/`.xlsx` atau ambil komentar langsung dari tautan/ID video YouTube, lengkap dengan penyaringan spam Tahap 1, filter pratinjau, dan ekspor hasil `.xlsx` serta `.csv`.
+4. **Evaluasi Model MNB**
+   - Perbandingan empiris **MNB Standar** ($\alpha = 1,0$ tanpa SMOTE) dan **MNB + TF-IDF & SMOTE** ($\alpha = 0,2$), menampilkan *Confusion Matrix* 2x2, *Waffle Grid* proporsi dataset 100 sel, 12 fitur kata penciri terkuat kedua kelas, serta panel **Konfigurasi Eksperimen & Latih Ulang Model MNB** langsung di antarmuka web.
 
 ## Struktur repositori
 
 ```text
 SKRIPSI/
-├── streamlit_app.py           # Antarmuka utama aplikasi web Streamlit
-├── requirements.txt           # Daftar dependensi Python
+├── streamlit_app.py              # Antarmuka Streamlit lengkap 4 modul
+├── requirements.txt              # Daftar dependensi Python
 ├── .streamlit/
-│   └── config.toml            # Konfigurasi tema tampilan Streamlit
-├── filter_dan_prelabel.py     # Aturan penyaringan komentar Tahap 1
-├── scrape_komentar_youtube.py # Pengambilan komentar YouTube (API v3 / downloader)
+│   └── config.toml               # Konfigurasi tema Gambut & Asap
+├── dataset_tahap1_filtered.csv   # 2.791 komentar bersih untuk eksplorasi & latih ulang
+├── filter_dan_prelabel.py        # Aturan penyaringan komentar Tahap 1
+├── scrape_komentar_youtube.py    # Pengambilan komentar YouTube (API v3 / downloader)
 ├── ml/
-│   ├── preprocessing.py       # Prapemrosesan teks bahasa Indonesia & Sastrawi
-│   ├── smote_tfidf.py         # SMOTE pada matriks TF-IDF khusus data latih
-│   ├── modeling.py            # Pelatihan, evaluasi, dan inferensi Multinomial NB
-│   └── dataset_store.py       # Utilitas pembacaan dan penyimpanan dataset
+│   ├── preprocessing.py          # Prapemrosesan teks bahasa Indonesia & Sastrawi
+│   ├── smote_tfidf.py            # SMOTE pada matriks TF-IDF khusus data latih
+│   ├── modeling.py               # Pelatihan, evaluasi, dan inferensi Multinomial NB
+│   └── dataset_store.py          # Utilitas pembacaan dan penyimpanan dataset
 └── models/
-    ├── mnb_active.joblib      # Artefak vectorizer TF-IDF dan model MNB terlatih
-    └── evaluation_report.json # Ringkasan metrik evaluasi dan fitur kata teratas
+    ├── mnb_active.joblib         # Artefak vectorizer TF-IDF dan model MNB terlatih
+    └── evaluation_report.json    # Ringkasan metrik evaluasi dan fitur kata teratas
 ```
-
-## Teknologi yang digunakan
-
-- **Bahasa & Antarmuka:** Python 3.11, Streamlit
-- **Pemelajaran Mesin & NLP:** `scikit-learn`, `PySastrawi`, `NumPy`, `SciPy`, `Joblib`
-- **Pengolahan Data & Ekstraksi YouTube:** `Pandas`, `OpenPyXL`, `Requests`, `youtube-comment-downloader`
 
 ## Menjalankan secara lokal
 
