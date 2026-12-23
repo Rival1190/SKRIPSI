@@ -1,6 +1,6 @@
 """
 Karhutla Toxic Guard - Versi Streamlit Lengkap (4 Modul)
-Menyelaraskan seluruh tampilan "Gambut & Asap" dan 4 modul aplikasi lokal Flask:
+Menyelaraskan seluruh tampilan "Gambut & Asap" (terang & gelap) dan 4 modul aplikasi lokal Flask:
 1. Uji Komentar MNB
 2. Eksplorasi & Pelabelan (2.791 komentar)
 3. Batch CSV & YouTube
@@ -65,254 +65,33 @@ CM_TEXT = {
     "tn": "True Negative (TN): Komentar aman yang tepat diklasifikasikan sebagai Non-Toxic.",
 }
 
-# ---------- Gaya Visual "Gambut & Asap" (identik dengan versi lokal Flask) ----------
-st.markdown(
-    """
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+NAV_ITEMS = [
+    ("Uji Komentar MNB", "Uji Komentar MNB"),
+    ("Eksplorasi & Pelabelan", "Eksplorasi & Pelabelan"),
+    ("Batch CSV & YouTube", "Batch CSV & YouTube"),
+    ("Evaluasi Model MNB", "Evaluasi Model MNB"),
+]
 
-      html, body, [class*="css"] {
-        font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
-        color: #16241d;
-      }
-      .stApp {
-        background-color: #edf0ea;
-      }
-      [data-testid="stSidebar"] {
-        background-color: #0f2a20;
-        border-right: 1px solid rgba(255, 255, 255, 0.08);
-      }
-      [data-testid="stSidebar"] * {
-        color: #dfe8e1 !important;
-      }
-      [data-testid="stSidebar"] .stRadio label {
-        padding: 8px 10px;
-        border-radius: 8px;
-        transition: background-color 140ms ease;
-      }
-      [data-testid="stSidebar"] .stRadio label:hover {
-        background-color: rgba(159, 210, 122, 0.12);
-      }
-      .sidebar-pill {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 6px;
-        background: rgba(159, 210, 122, 0.16);
-        border: 1px solid rgba(159, 210, 122, 0.4);
-        color: #d6f0c2 !important;
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 12px;
-        font-weight: 600;
-        margin-top: 6px;
-      }
-      .sidebar-meta {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
-        padding: 12px;
-        font-size: 12.5px;
-        line-height: 1.55;
-      }
-      .kpi-card {
-        background: #ffffff;
-        border: 1px solid #dce2d9;
-        border-radius: 12px;
-        padding: 14px 16px;
-        height: 100%;
-      }
-      .kpi-lbl {
-        font-size: 12.5px;
-        color: #5e6b63;
-        font-weight: 500;
-      }
-      .kpi-val {
-        font-size: 22px;
-        font-weight: 700;
-        color: #16241d;
-        margin-top: 4px;
-        font-variant-numeric: tabular-nums;
-      }
-      .kpi-sub {
-        font-size: 12px;
-        color: #5e6b63;
-        margin-top: 2px;
-      }
-      .kpi-bar-track {
-        width: 100%;
-        height: 6px;
-        background: #edf0ea;
-        border-radius: 999px;
-        margin-top: 8px;
-        overflow: hidden;
-      }
-      .kpi-bar-fill {
-        height: 100%;
-        background: #23774a;
-        border-radius: 999px;
-      }
-      .panel-card {
-        background: #ffffff;
-        border: 1px solid #dce2d9;
-        border-radius: 14px;
-        padding: 18px 20px;
-      }
-      .verdict-box {
-        border-radius: 12px;
-        padding: 16px 18px;
-        margin-bottom: 14px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .verdict-toxic {
-        background: #fdefe9;
-        border: 1px solid #f4c2ad;
-        color: #c2330b;
-      }
-      .verdict-safe {
-        background: #e9f5ec;
-        border: 1px solid #b3dbc1;
-        color: #23774a;
-      }
-      .verdict-neutral {
-        background: #f4f6f2;
-        border: 1px solid #dce2d9;
-        color: #5e6b63;
-      }
-      .verdict-main {
-        font-size: 22px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
-      }
-      .verdict-log {
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 18px;
-        font-weight: 700;
-      }
-      .prob-row {
-        margin-bottom: 12px;
-      }
-      .prob-head {
-        display: flex;
-        justify-content: space-between;
-        font-size: 13px;
-        margin-bottom: 4px;
-      }
-      .prob-track {
-        width: 100%;
-        height: 9px;
-        background: #edf0ea;
-        border-radius: 999px;
-        overflow: hidden;
-      }
-      .prob-fill-tox {
-        height: 100%;
-        background: #e0481b;
-        border-radius: 999px;
-      }
-      .prob-fill-safe {
-        height: 100%;
-        background: #2f9a60;
-        border-radius: 999px;
-      }
-      .prep-step {
-        display: flex;
-        gap: 10px;
-        align-items: flex-start;
-        margin-bottom: 8px;
-        font-size: 13px;
-      }
-      .prep-num {
-        width: 22px;
-        height: 22px;
-        border-radius: 999px;
-        border: 1px solid #c3ccc0;
-        background: #f4f6f2;
-        color: #5e6b63;
-        font-size: 11.5px;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        margin-top: 2px;
-      }
-      .mono-val {
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 12.5px;
-        color: #415148;
-        word-break: break-word;
-      }
-      .tok-chip {
-        display: inline-block;
-        padding: 4px 10px;
-        margin: 0 6px 6px 0;
-        border-radius: 7px;
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 12.5px;
-        font-weight: 600;
-        border: 1px solid;
-      }
-      .tok-t { color: #c2330b; background: #fdefe9; border-color: #f4c2ad; }
-      .tok-s { color: #23774a; background: #e9f5ec; border-color: #b3dbc1; }
-      .tok-n { color: #5e6b63; background: #f4f6f2; border-color: #dce2d9; }
-      .cm-grid {
-        display: grid;
-        grid-template-columns: 115px 1fr 1fr;
-        gap: 8px;
-        align-items: center;
-        margin-top: 8px;
-      }
-      .cm-box {
-        border-radius: 10px;
-        padding: 14px 10px;
-        text-align: center;
-        border: 1px solid #dce2d9;
-        background: #f4f6f2;
-      }
-      .cm-tp { background: #fdefe9; border-color: #f4c2ad; color: #c2330b; }
-      .cm-tn { background: #e9f5ec; border-color: #b3dbc1; color: #23774a; }
-      .cm-num {
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 22px;
-        font-weight: 700;
-        margin-top: 2px;
-      }
-      .waffle-grid {
-        display: grid;
-        grid-template-columns: repeat(20, minmax(0, 1fr));
-        gap: 3px;
-        margin-top: 8px;
-      }
-      .waffle-cell {
-        height: 12px;
-        border-radius: 2px;
-      }
-      .feat-row {
-        margin-bottom: 8px;
-      }
-      .feat-head {
-        display: flex;
-        justify-content: space-between;
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 12.5px;
-        margin-bottom: 3px;
-      }
-      .stButton > button[kind="primary"] {
-        background-color: #16241d;
-        border-color: #16241d;
-        color: #ffffff;
-      }
-      .stButton > button[kind="primary"]:hover {
-        background-color: #26392f;
-        border-color: #26392f;
-      }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+st.session_state.setdefault("dark_mode", False)
+st.session_state.setdefault("nav_page", "Uji Komentar MNB")
+st.session_state.setdefault("single_text", PRESETS["Serangan personal"])
+
+
+def _set_single_text(val: str) -> None:
+    st.session_state.single_text = val
+
+
+def _open_in_single_tester(text: str) -> None:
+    st.session_state.single_text = text
+    st.session_state.nav_page = "Uji Komentar MNB"
+
+
+def _set_nav_page(target: str) -> None:
+    st.session_state.nav_page = target
+
+
+def _toggle_dark_mode() -> None:
+    st.session_state.dark_mode = not st.session_state.dark_mode
 
 
 def fmt_pct(x: float) -> str:
@@ -321,6 +100,457 @@ def fmt_pct(x: float) -> str:
 
 def fmt_int(n: int) -> str:
     return f"{int(n):,}".replace(",", ".")
+
+
+# ---------- Tema Dinamis "Gambut & Asap" (Terang & Gelap, Identik Lokal Flask) ----------
+IS_DARK = bool(st.session_state.dark_mode)
+PAL = (
+    {
+        "bg": "#0e1713",
+        "sidebar": "#09120e",
+        "card": "#15211b",
+        "subtle": "#1b2a22",
+        "border": "#263a2f",
+        "border_strong": "#345040",
+        "fg": "#e4ece6",
+        "muted": "#94a59b",
+        "primary": "#e4ece6",
+        "primary_hover": "#ffffff",
+        "on_primary": "#0e1713",
+        "tox": "#ff9b7a",
+        "tox_bg": "rgba(224, 72, 27, 0.14)",
+        "tox_border": "rgba(255, 155, 122, 0.35)",
+        "tox_fill": "#e0481b",
+        "safe": "#86d9a8",
+        "safe_bg": "rgba(47, 154, 96, 0.15)",
+        "safe_border": "rgba(134, 217, 168, 0.35)",
+        "safe_fill": "#2f9a60",
+    }
+    if IS_DARK
+    else {
+        "bg": "#edf0ea",
+        "sidebar": "#0f2a20",
+        "card": "#ffffff",
+        "subtle": "#f4f6f2",
+        "border": "#dce2d9",
+        "border_strong": "#c3ccc0",
+        "fg": "#16241d",
+        "muted": "#5e6b63",
+        "primary": "#16241d",
+        "primary_hover": "#26392f",
+        "on_primary": "#ffffff",
+        "tox": "#c2330b",
+        "tox_bg": "#fdefe9",
+        "tox_border": "#f4c2ad",
+        "tox_fill": "#e0481b",
+        "safe": "#23774a",
+        "safe_bg": "#e9f5ec",
+        "safe_border": "#b3dbc1",
+        "safe_fill": "#2f9a60",
+    }
+)
+
+st.markdown(
+    f"""
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+      html, body, [class*="css"] {{
+        font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+        color: {PAL['fg']};
+      }}
+      .stApp {{
+        background-color: {PAL['bg']};
+      }}
+      .block-container {{
+        padding-top: 1.4rem !important;
+        padding-bottom: 2.2rem !important;
+        max-width: 1280px;
+      }}
+      [data-testid="stHeader"] {{
+        background: transparent;
+      }}
+
+      /* Sidebar hijau gambut */
+      [data-testid="stSidebar"] {{
+        background-color: {PAL['sidebar']};
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }}
+      [data-testid="stSidebar"] > div:first-child {{
+        padding-top: 1rem;
+      }}
+      [data-testid="stSidebar"] p,
+      [data-testid="stSidebar"] span,
+      [data-testid="stSidebar"] label,
+      [data-testid="stSidebar"] div {{
+        color: #dfe8e1;
+      }}
+      .brand-wrap {{
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 10px;
+      }}
+      .brand-logo {{
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: #9fd27a;
+        color: #0f2a20 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }}
+      .brand-name {{
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff !important;
+        line-height: 1.2;
+      }}
+      .brand-sub {{
+        font-size: 12px;
+        color: #9ab3a5 !important;
+      }}
+      .sidebar-pill {{
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #dfe8e1 !important;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }}
+      /* Tombol navigasi sidebar tanpa bulatan radio */
+      [data-testid="stSidebar"] .stButton > button {{
+        width: 100%;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        background: transparent;
+        border: 1px solid transparent;
+        color: #cbd9d0 !important;
+        border-radius: 9px;
+        padding: 0.5rem 0.85rem;
+        font-size: 13.5px;
+        font-weight: 500;
+      }}
+      [data-testid="stSidebar"] .stButton > button:hover {{
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #ffffff !important;
+      }}
+      [data-testid="stSidebar"] .stButton > button[kind="primary"] {{
+        background: rgba(159, 210, 122, 0.16) !important;
+        border: 1px solid rgba(159, 210, 122, 0.34) !important;
+        border-left: 3px solid #9fd27a !important;
+        color: #ffffff !important;
+        font-weight: 600;
+      }}
+      .sidebar-meta {{
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 11px;
+        padding: 12px 14px;
+        font-size: 12.5px;
+        line-height: 1.65;
+        color: #b7c9be !important;
+        margin-top: 12px;
+      }}
+      .sidebar-meta strong {{
+        color: #ffffff !important;
+      }}
+      .sidebar-meta .vid-code {{
+        font-family: "IBM Plex Mono", monospace;
+        background: rgba(159, 210, 122, 0.14);
+        color: #c9eba9 !important;
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 12px;
+      }}
+
+      /* Strip 4 KPI menyatu persis seperti lokal */
+      .kpi-strip {{
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: {PAL['card']};
+        border: 1px solid {PAL['border']};
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }}
+      .kpi-cell {{
+        padding: 16px 20px;
+        border-right: 1px solid {PAL['border']};
+      }}
+      .kpi-cell:last-child {{
+        border-right: none;
+      }}
+      .kpi-lbl {{
+        font-size: 12.5px;
+        color: {PAL['muted']};
+        font-weight: 500;
+      }}
+      .kpi-val {{
+        font-size: 22px;
+        font-weight: 700;
+        color: {PAL['fg']};
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.25;
+      }}
+      .kpi-sub {{
+        font-size: 12px;
+        color: {PAL['muted']};
+        margin-top: 3px;
+      }}
+      .kpi-bar-track {{
+        width: 100%;
+        height: 5px;
+        background: {PAL['subtle']};
+        border-radius: 999px;
+        margin-top: 8px;
+        overflow: hidden;
+      }}
+      .kpi-bar-fill {{
+        height: 100%;
+        background: {PAL['safe_fill']};
+        border-radius: 999px;
+      }}
+
+      /* Kartu container Streamlit agar kolom kiri juga berupa kartu putih bersih */
+      [data-testid="stVerticalBlockBorderWrapper"] {{
+        background: {PAL['card']} !important;
+        border: 1px solid {PAL['border']} !important;
+        border-radius: 14px !important;
+        padding: 6px 10px 10px 10px !important;
+      }}
+      [data-testid="stTextArea"] textarea {{
+        background: {PAL['card']} !important;
+        color: {PAL['fg']} !important;
+        border: 1px solid {PAL['border_strong']} !important;
+        border-radius: 10px !important;
+        font-size: 15px !important;
+        line-height: 1.55 !important;
+      }}
+      .stButton > button {{
+        background: {PAL['card']};
+        color: {PAL['fg']};
+        border: 1px solid {PAL['border_strong']};
+        border-radius: 9px;
+        font-weight: 500;
+        font-size: 13px;
+      }}
+      .stButton > button:hover {{
+        border-color: {PAL['safe_fill']};
+        background: {PAL['subtle']};
+      }}
+      .stButton > button[kind="primary"] {{
+        background-color: {PAL['primary']} !important;
+        border-color: {PAL['primary']} !important;
+        color: {PAL['on_primary']} !important;
+      }}
+      .stButton > button[kind="primary"]:hover {{
+        background-color: {PAL['primary_hover']} !important;
+        border-color: {PAL['primary_hover']} !important;
+      }}
+
+      /* Kartu hasil keputusan dengan header menyatu (flush) persis seperti lokal */
+      .result-card {{
+        background: {PAL['card']};
+        border: 1px solid {PAL['border']};
+        border-radius: 14px;
+        overflow: hidden;
+      }}
+      .verdict-header {{
+        padding: 18px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid {PAL['border']};
+      }}
+      .verdict-toxic {{
+        background: {PAL['tox_bg']};
+        color: {PAL['tox']};
+        border-bottom-color: {PAL['tox_border']};
+      }}
+      .verdict-safe {{
+        background: {PAL['safe_bg']};
+        color: {PAL['safe']};
+        border-bottom-color: {PAL['safe_border']};
+      }}
+      .verdict-neutral {{
+        background: {PAL['subtle']};
+        color: {PAL['muted']};
+      }}
+      .verdict-main {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin-top: 2px;
+      }}
+      .verdict-log {{
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 19px;
+        font-weight: 700;
+        margin-top: 2px;
+      }}
+      .result-body {{
+        padding: 18px 22px;
+      }}
+      .prob-row {{
+        margin-bottom: 13px;
+      }}
+      .prob-head {{
+        display: flex;
+        justify-content: space-between;
+        font-size: 13.5px;
+        margin-bottom: 5px;
+      }}
+      .prob-track {{
+        width: 100%;
+        height: 8px;
+        background: {PAL['subtle']};
+        border-radius: 999px;
+        overflow: hidden;
+      }}
+      .prob-fill-tox {{
+        height: 100%;
+        background: {PAL['tox_fill']};
+        border-radius: 999px;
+      }}
+      .prob-fill-safe {{
+        height: 100%;
+        background: {PAL['safe_fill']};
+        border-radius: 999px;
+      }}
+
+      /* Garis timeline 1-2-3 persis seperti lokal */
+      .prep-list {{
+        position: relative;
+        margin-top: 10px;
+        padding-left: 2px;
+      }}
+      .prep-step {{
+        position: relative;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding-bottom: 12px;
+        font-size: 13px;
+      }}
+      .prep-step:not(:last-child)::before {{
+        content: "";
+        position: absolute;
+        left: 11px;
+        top: 24px;
+        bottom: 0;
+        width: 1px;
+        background: {PAL['border_strong']};
+      }}
+      .prep-num {{
+        width: 23px;
+        height: 23px;
+        border-radius: 999px;
+        border: 1px solid {PAL['border_strong']};
+        background: {PAL['card']};
+        color: {PAL['muted']};
+        font-size: 11.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        z-index: 1;
+      }}
+      .mono-val {{
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12.5px;
+        color: {PAL['muted']};
+        word-break: break-word;
+      }}
+      .tok-chip {{
+        display: inline-block;
+        padding: 4px 10px;
+        margin: 0 6px 6px 0;
+        border-radius: 7px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12.5px;
+        font-weight: 600;
+        border: 1px solid;
+      }}
+      .tok-t {{ color: {PAL['tox']}; background: {PAL['tox_bg']}; border-color: {PAL['tox_border']}; }}
+      .tok-s {{ color: {PAL['safe']}; background: {PAL['safe_bg']}; border-color: {PAL['safe_border']}; }}
+      .tok-n {{ color: {PAL['muted']}; background: {PAL['subtle']}; border-color: {PAL['border']}; }}
+
+      .panel-card {{
+        background: {PAL['card']};
+        border: 1px solid {PAL['border']};
+        border-radius: 14px;
+        padding: 18px 20px;
+      }}
+      .cm-grid {{
+        display: grid;
+        grid-template-columns: 115px 1fr 1fr;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+      }}
+      .cm-box {{
+        border-radius: 10px;
+        padding: 14px 10px;
+        text-align: center;
+        border: 1px solid {PAL['border']};
+        background: {PAL['subtle']};
+      }}
+      .cm-tp {{ background: {PAL['tox_bg']}; border-color: {PAL['tox_border']}; color: {PAL['tox']}; }}
+      .cm-tn {{ background: {PAL['safe_bg']}; border-color: {PAL['safe_border']}; color: {PAL['safe']}; }}
+      .cm-num {{
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+        margin-top: 2px;
+      }}
+      .waffle-grid {{
+        display: grid;
+        grid-template-columns: repeat(20, minmax(0, 1fr));
+        gap: 3px;
+        margin-top: 8px;
+      }}
+      .waffle-cell {{
+        height: 12px;
+        border-radius: 2px;
+      }}
+      .feat-row {{
+        margin-bottom: 8px;
+      }}
+      .feat-head {{
+        display: flex;
+        justify-content: space-between;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12.5px;
+        margin-bottom: 3px;
+      }}
+      @media (max-width: 900px) {{
+        .kpi-strip {{
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }}
+        .kpi-cell {{
+          border-bottom: 1px solid {PAL['border']};
+        }}
+      }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 @st.cache_resource(show_spinner="Memuat model Multinomial Naive Bayes...")
@@ -491,16 +721,7 @@ def parse_video_id(url_or_id: str) -> str:
         raise ValueError(f"ID video YouTube tidak dikenali dari masukan: {s}")
 
 
-def _set_single_text(val: str) -> None:
-    st.session_state.single_text = val
-
-
-def _open_in_single_tester(text: str) -> None:
-    st.session_state.single_text = text
-    st.session_state.nav_page = "Uji Komentar MNB"
-
-
-# ---------- Inisialisasi Status Aplikasi ----------
+# ---------- Inisialisasi Data & Model ----------
 clf = get_classifier()
 report = clf.get_report()
 cfg = report["config"]
@@ -513,136 +734,136 @@ manual_non = sum(1 for r in dataset_rows if r["label"] == "non_toxic")
 manual_tot = manual_tox + manual_non
 total_clean = len(dataset_rows) or ds_stats["total_used"]
 manual_pct = (manual_tot / total_clean * 100) if total_clean else 0.0
-
-if "nav_page" not in st.session_state:
-    st.session_state.nav_page = "Uji Komentar MNB"
+manual_pct_str = f"{manual_pct:.1f}".replace(".", ",") + "%"
+page = st.session_state.nav_page
 
 # ---------- Bilah Sisi (Sidebar) ----------
 with st.sidebar:
-    st.markdown("### Karhutla Toxic Guard")
-    st.caption("Multinomial Naive Bayes")
+    st.markdown(
+        """
+        <div class="brand-wrap">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+              <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Karhutla Toxic Guard</div>
+            <div class="brand-sub">Multinomial Naive Bayes</div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     pill_txt = (
         f"MNB + SMOTE (a={cfg['alpha_opt']})"
         if cfg["active_scenario"] == "smote"
         else "MNB Standar (a=1.0)"
     )
-    st.markdown(f'<div class="sidebar-pill">{html.escape(pill_txt)}</div>', unsafe_allow_html=True)
-    st.write("")
-
-    nav_options = [
-        "Uji Komentar MNB",
-        "Eksplorasi & Pelabelan",
-        "Batch CSV & YouTube",
-        "Evaluasi Model MNB",
-    ]
-    page = st.radio(
-        "Navigasi Utama",
-        nav_options,
-        key="nav_page",
-        label_visibility="collapsed",
+    sb1, sb2 = st.columns([1.45, 0.85])
+    sb1.markdown(f'<div class="sidebar-pill">{html.escape(pill_txt)}</div>', unsafe_allow_html=True)
+    sb2.button(
+        "Terang" if IS_DARK else "Gelap",
+        key="btn_theme_toggle",
+        width="stretch",
+        on_click=_toggle_dark_mode,
     )
 
-    st.divider()
+    st.markdown('<div style="height:12px;"></div>', unsafe_allow_html=True)
+
+    for nav_key, nav_label in NAV_ITEMS:
+        st.button(
+            nav_label,
+            key=f"nav_btn_{nav_key}",
+            type="primary" if page == nav_key else "secondary",
+            width="stretch",
+            on_click=_set_nav_page,
+            args=(nav_key,),
+        )
+
     st.markdown(
         """
         <div class="sidebar-meta">
           <strong>Studi Kasus Skripsi</strong><br/>
           Kanal: <strong>Ferry Irwandi</strong><br/>
-          Video: <code>-W8l4tLeLwY</code><br/>
+          Video: <span class="vid-code">-W8l4tLeLwY</span><br/>
           Tema: Isu Karhutla Indonesia
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-# ---------- Strip 4 Kartu KPI Atas (Identik dengan Versi Lokal) ----------
-k1, k2, k3, k4 = st.columns(4)
-with k1:
-    st.markdown(
-        f"""
-        <div class="kpi-card">
-          <div class="kpi-lbl">Total Data Bersih</div>
-          <div class="kpi-val">{fmt_int(total_clean)}</div>
-          <div class="kpi-sub">dari 3.000 mentah</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with k2:
-    src_lbl = "Label Manual" if cfg["label_mode"] == "manual_only" else "Campuran"
-    st.markdown(
-        f"""
-        <div class="kpi-card">
-          <div class="kpi-lbl">Distribusi Label Aktif</div>
-          <div class="kpi-val" style="font-size:18px;">{fmt_int(ds_stats['toxic_count'])} Toxic / {fmt_int(ds_stats['non_toxic_count'])} Aman</div>
-          <div class="kpi-sub">{src_lbl}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with k3:
-    st.markdown(
-        f"""
-        <div class="kpi-card">
-          <div class="kpi-lbl">Verifikasi Label Manual</div>
-          <div class="kpi-val">{fmt_int(manual_tot)} / {fmt_int(total_clean)}</div>
-          <div class="kpi-sub">{manual_pct:.1f}% terverifikasi</div>
-          <div class="kpi-bar-track"><div class="kpi-bar-fill" style="width:{min(100.0, manual_pct):.1f}%;"></div></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with k4:
-    st.markdown(
-        f"""
-        <div class="kpi-card">
-          <div class="kpi-lbl">Recall kelas toxic</div>
-          <div class="kpi-val">{fmt_pct(active_scen['recall_toxic'])}</div>
-          <div class="kpi-sub">F1 {fmt_pct(active_scen['f1_toxic'])}, {fmt_int(cfg['vocab_size'])} fitur</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-st.write("")
+# ---------- Strip 4 KPI Menyatu (Identik dengan Versi Lokal) ----------
+src_lbl = "Label Manual" if cfg["label_mode"] == "manual_only" else "Campuran"
+st.markdown(
+    f"""
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-lbl">Total Data Bersih</div>
+        <div class="kpi-val">{fmt_int(total_clean)}</div>
+        <div class="kpi-sub">dari 3.000 mentah</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">Distribusi Label Aktif</div>
+        <div class="kpi-val" style="font-size:18px;">{fmt_int(ds_stats['toxic_count'])} Toxic / {fmt_int(ds_stats['non_toxic_count'])} Aman</div>
+        <div class="kpi-sub">{src_lbl}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">Verifikasi Label Manual</div>
+        <div class="kpi-val">{fmt_int(manual_tot)} / {fmt_int(total_clean)}</div>
+        <div class="kpi-sub">{manual_pct_str}</div>
+        <div class="kpi-bar-track"><div class="kpi-bar-fill" style="width:{min(100.0, manual_pct):.1f}%;"></div></div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">Recall kelas toxic</div>
+        <div class="kpi-val">{fmt_pct(active_scen['recall_toxic'])}</div>
+        <div class="kpi-sub">F1 {fmt_pct(active_scen['f1_toxic'])}, {fmt_int(cfg['vocab_size'])} fitur</div>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # =========================================================================
 # MODUL 1: UJI KOMENTAR MNB
 # =========================================================================
 if page == "Uji Komentar MNB":
-    st.subheader("Uji satu komentar")
+    st.markdown("### Uji satu komentar")
     st.caption(
         "Tempel komentar YouTube, lalu lihat keputusan model Multinomial Naive Bayes, "
         "tahapan prapemrosesan, dan kata yang paling memengaruhi hasilnya."
     )
-    st.session_state.setdefault("single_text", PRESETS["Serangan personal"])
 
-    left, right = st.columns([1.05, 1.0], gap="large")
+    left, right = st.columns([1.0, 1.0], gap="large")
     with left:
-        c_top1, c_top2 = st.columns([3, 1])
-        c_top1.markdown("**Teks komentar YouTube**")
-        c_top2.button("Kosongkan", width="stretch", on_click=_set_single_text, args=("",))
+        with st.container(border=True):
+            c_top1, c_top2 = st.columns([3.2, 1.0])
+            c_top1.markdown("**Teks komentar YouTube**")
+            c_top2.button("Kosongkan", width="stretch", on_click=_set_single_text, args=("",))
 
-        st.text_area(
-            "Teks komentar",
-            key="single_text",
-            height=175,
-            label_visibility="collapsed",
-            placeholder="Ketik atau tempel komentar bahasa Indonesia di sini...",
-        )
-
-        st.caption("Coba contoh nyata dari komentar video karhutla (-W8l4tLeLwY):")
-        pcols = st.columns(2)
-        for idx, (lbl, sample_txt) in enumerate(PRESETS.items()):
-            pcols[idx % 2].button(
-                lbl,
-                width="stretch",
-                key=f"preset_{idx}",
-                on_click=_set_single_text,
-                args=(sample_txt,),
+            st.text_area(
+                "Teks komentar",
+                key="single_text",
+                height=190,
+                label_visibility="collapsed",
+                placeholder="Ketik atau tempel komentar bahasa Indonesia di sini...",
             )
 
-        st.button("Klasifikasikan komentar", type="primary", width="content")
+            st.caption("Coba contoh nyata dari komentar video karhutla (-W8l4tLeLwY):")
+            pcols = st.columns(2)
+            for idx, (lbl, sample_txt) in enumerate(PRESETS.items()):
+                pcols[idx % 2].button(
+                    lbl,
+                    width="stretch",
+                    key=f"preset_{idx}",
+                    on_click=_set_single_text,
+                    args=(sample_txt,),
+                )
+
+            st.write("")
+            st.button("Klasifikasikan komentar", type="primary", width="content")
 
     res = clf.predict_single(st.session_state.single_text)
     with right:
@@ -650,14 +871,31 @@ if page == "Uji Komentar MNB":
         p_safe = float(res["prob_non_toxic"])
         log_diff = float(res["log_diff"])
 
+        svg_warn = (
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">'
+            '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>'
+            '<line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        )
+        svg_ok = (
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">'
+            '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+        )
+        svg_info = (
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">'
+            '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>'
+        )
+
         if res.get("empty_tokens"):
             v_cls = "verdict-neutral"
-            v_txt = "TIDAK ADA TOKEN BERMAKNA (NON-TOXIC)"
+            v_icon = svg_info
+            v_txt = "NON-TOXIC (TANPA TOKEN)"
         elif res["label"] == "toxic":
             v_cls = "verdict-toxic"
+            v_icon = svg_warn
             v_txt = f"TOXIC ({fmt_pct(p_tox)})"
         else:
             v_cls = "verdict-safe"
+            v_icon = svg_ok
             v_txt = f"NON-TOXIC ({fmt_pct(p_safe)})"
 
         prep = res["preprocess"]
@@ -665,7 +903,6 @@ if page == "Uji Komentar MNB":
         norm_txt = html.escape(" ".join(prep.get("normalized_tokens") or []) or "(kosong)")
         final_txt = html.escape(prep.get("final_text") or "(kosong)")
 
-        chips_html = ""
         if res.get("empty_tokens"):
             chips_html = f'<div class="kpi-sub">{html.escape(res.get("explanation") or "Tidak ada token kata bermakna tersisa.")}</div>'
         else:
@@ -682,53 +919,57 @@ if page == "Uji Komentar MNB":
 
         st.markdown(
             f"""
-            <div class="panel-card">
-              <div class="verdict-box {v_cls}">
+            <div class="result-card">
+              <div class="verdict-header {v_cls}">
                 <div>
-                  <div style="font-size:12px; opacity:0.85;">Keputusan model</div>
-                  <div class="verdict-main">{v_txt}</div>
+                  <div style="font-size:12.5px; opacity:0.85;">Keputusan model</div>
+                  <div class="verdict-main">{v_icon}<span>{v_txt}</span></div>
                 </div>
                 <div style="text-align:right;">
-                  <div style="font-size:12px; opacity:0.85;">Selisih log-likelihood</div>
+                  <div style="font-size:12.5px; opacity:0.85;">Selisih log-likelihood</div>
                   <div class="verdict-log">{log_diff:+.3f}</div>
                 </div>
               </div>
 
-              <div class="prob-row">
-                <div class="prob-head">
-                  <span><strong>Toxic</strong> <span class="mono-val">P(Toxic | X)</span></span>
-                  <strong class="mono-val">{fmt_pct(p_tox)}</strong>
+              <div class="result-body">
+                <div class="prob-row">
+                  <div class="prob-head">
+                    <span><strong>Toxic</strong> <span class="mono-val">P(Toxic | X)</span></span>
+                    <strong class="mono-val">{fmt_pct(p_tox)}</strong>
+                  </div>
+                  <div class="prob-track"><div class="prob-fill-tox" style="width:{p_tox*100:.1f}%;"></div></div>
                 </div>
-                <div class="prob-track"><div class="prob-fill-tox" style="width:{p_tox*100:.1f}%;"></div></div>
-              </div>
 
-              <div class="prob-row">
-                <div class="prob-head">
-                  <span><strong>Non-toxic</strong> <span class="mono-val">P(Non-Toxic | X)</span></span>
-                  <strong class="mono-val">{fmt_pct(p_safe)}</strong>
+                <div class="prob-row">
+                  <div class="prob-head">
+                    <span><strong>Non-toxic</strong> <span class="mono-val">P(Non-Toxic | X)</span></span>
+                    <strong class="mono-val">{fmt_pct(p_safe)}</strong>
+                  </div>
+                  <div class="prob-track"><div class="prob-fill-safe" style="width:{p_safe*100:.1f}%;"></div></div>
                 </div>
-                <div class="prob-track"><div class="prob-fill-safe" style="width:{p_safe*100:.1f}%;"></div></div>
-              </div>
 
-              <div style="margin-top:16px; padding-top:12px; border-top:1px solid #dce2d9;">
-                <div style="font-weight:600; font-size:13.5px; margin-bottom:8px;">Tahapan prapemrosesan</div>
-                <div class="prep-step">
-                  <span class="prep-num">1</span>
-                  <div><strong>Pembersihan &amp; case folding</strong><div class="mono-val">{cleaned_txt}</div></div>
+                <div style="margin-top:16px; padding-top:14px; border-top:1px solid {PAL['border']};">
+                  <div style="font-weight:600; font-size:13.5px;">Tahapan prapemrosesan</div>
+                  <div class="prep-list">
+                    <div class="prep-step">
+                      <span class="prep-num">1</span>
+                      <div><strong>Pembersihan &amp; case folding</strong><div class="mono-val">{cleaned_txt}</div></div>
+                    </div>
+                    <div class="prep-step">
+                      <span class="prep-num">2</span>
+                      <div><strong>Normalisasi slang</strong><div class="mono-val">{norm_txt}</div></div>
+                    </div>
+                    <div class="prep-step">
+                      <span class="prep-num">3</span>
+                      <div><strong>Token akhir ke TF-IDF</strong><div class="mono-val">{final_txt}</div></div>
+                    </div>
+                  </div>
                 </div>
-                <div class="prep-step">
-                  <span class="prep-num">2</span>
-                  <div><strong>Normalisasi slang</strong><div class="mono-val">{norm_txt}</div></div>
-                </div>
-                <div class="prep-step">
-                  <span class="prep-num">3</span>
-                  <div><strong>Token akhir ke TF-IDF</strong><div class="mono-val">{final_txt}</div></div>
-                </div>
-              </div>
 
-              <div style="margin-top:14px; padding-top:12px; border-top:1px solid #dce2d9;">
-                <div style="font-weight:600; font-size:13.5px; margin-bottom:8px;">Pengaruh tiap kata <span class="mono-val">ln(P(w|Toxic) / P(w|Non))</span></div>
-                <div>{chips_html}</div>
+                <div style="margin-top:10px; padding-top:12px; border-top:1px solid {PAL['border']};">
+                  <div style="font-weight:600; font-size:13.5px; margin-bottom:8px;">Pengaruh tiap kata <span class="mono-val">ln(P(w|Toxic) / P(w|Non))</span></div>
+                  <div>{chips_html}</div>
+                </div>
               </div>
             </div>
             """,
@@ -739,29 +980,30 @@ if page == "Uji Komentar MNB":
 # MODUL 2: EKSPLORASI & PELABELAN DATASET (2.791 KOMENTAR)
 # =========================================================================
 elif page == "Eksplorasi & Pelabelan":
-    st.subheader("Eksplorasi Dataset & Verifikasi Label Manual")
+    st.markdown("### Eksplorasi Dataset & Verifikasi Label Manual")
     st.caption(
         "Telusuri 2.791 komentar bersih dari video Ferry Irwandi (-W8l4tLeLwY). Perubahan label pada mode cloud "
-        "disimpan di sesi aktif dan dapat langsung diunduh ke berkas Excel (.xlsx) atau CSV (.csv)."
+        "disimpan di sesi aktif dan dapat langsung diunduh ke berkas Excel (.xlsx)."
     )
 
     if not dataset_rows:
         st.warning("Berkas dataset_tahap1_filtered.csv tidak ditemukan di repositori.")
     else:
-        f_col1, f_col2, f_col3 = st.columns([2.2, 2.0, 1.3])
-        filter_mode = f_col1.selectbox(
-            "Filter kategori",
-            [
-                "Semua",
-                "Belum Dilabeli",
-                "Kandidat Toxic",
-                "Kandidat Non-Toxic",
-                "Label: Toxic",
-                "Label: Non-Toxic",
-            ],
-        )
-        search_q = f_col2.text_input("Cari kata, penulis, atau pemicu", placeholder="mis. dungu, kalimantan, @arfankt")
-        per_page = f_col3.selectbox("Baris per halaman", [25, 50, 100], index=0)
+        with st.container(border=True):
+            f_col1, f_col2, f_col3 = st.columns([2.2, 2.0, 1.3])
+            filter_mode = f_col1.selectbox(
+                "Filter kategori",
+                [
+                    "Semua",
+                    "Belum Dilabeli",
+                    "Kandidat Toxic",
+                    "Kandidat Non-Toxic",
+                    "Label: Toxic",
+                    "Label: Non-Toxic",
+                ],
+            )
+            search_q = f_col2.text_input("Cari kata, penulis, atau pemicu", placeholder="mis. dungu, kalimantan, @arfankt")
+            per_page = f_col3.selectbox("Baris per halaman", [25, 50, 100], index=0)
 
         q = search_q.strip().lower()
         filtered = []
@@ -789,7 +1031,7 @@ elif page == "Eksplorasi & Pelabelan":
         if st.session_state.ds_page > total_pages:
             st.session_state.ds_page = total_pages
 
-        a1, a2, a3, a4 = st.columns([1.4, 1.4, 1.6, 1.4])
+        a1, a2, a3, a4 = st.columns([1.3, 1.5, 1.6, 1.4])
         cur_page = a1.number_input("Halaman", min_value=1, max_value=total_pages, value=st.session_state.ds_page, step=1)
         st.session_state.ds_page = int(cur_page)
         start_i = (st.session_state.ds_page - 1) * per_page
@@ -807,7 +1049,6 @@ elif page == "Eksplorasi & Pelabelan":
         if a3.button("Siapkan unduhan Excel (.xlsx)", width="stretch"):
             enriched_all = clf.predict_batch(dataset_rows, text_key="komentar_asli")
             st.session_state.ds_export_xlsx = build_export_xlsx(enriched_all, is_dataset=True)
-            st.session_state.ds_export_csv = build_export_csv(enriched_all, is_dataset=True)
 
         if st.session_state.get("ds_export_xlsx"):
             a4.download_button(
@@ -848,65 +1089,64 @@ elif page == "Eksplorasi & Pelabelan":
                 st.dataframe(tbl_df, width="stretch", hide_index=True, height=470)
 
             with m_right:
-                row_choices = [f"#{r['no']} - {r.get('author', '')}" for r in enriched_page]
-                sel_idx = st.selectbox(
-                    "Pilih baris untuk inspeksi & pelabelan",
-                    range(len(enriched_page)),
-                    format_func=lambda i: row_choices[i],
-                )
-                sel_row = enriched_page[sel_idx]
-                orig_ref = next(r for r in dataset_rows if r["no"] == sel_row["no"])
+                with st.container(border=True):
+                    row_choices = [f"#{r['no']} - {r.get('author', '')}" for r in enriched_page]
+                    sel_idx = st.selectbox(
+                        "Pilih baris untuk inspeksi & pelabelan",
+                        range(len(enriched_page)),
+                        format_func=lambda i: row_choices[i],
+                    )
+                    sel_row = enriched_page[sel_idx]
+                    orig_ref = next(r for r in dataset_rows if r["no"] == sel_row["no"])
 
-                pemicu_str = sel_row.get("kata_pemicu") or "Tidak ada kata pemicu di kamus awal"
-                lbl_now = orig_ref["label"] or "Belum diverifikasi"
-                pred_badge = (
-                    f'<span class="tok-chip tok-t">Prediksi MNB: Toxic ({fmt_pct(sel_row["prob_toxic"])})</span>'
-                    if sel_row["pred_label"] == "toxic"
-                    else f'<span class="tok-chip tok-s">Prediksi MNB: Non-Toxic ({fmt_pct(sel_row["prob_non_toxic"])})</span>'
-                )
+                    pemicu_str = sel_row.get("kata_pemicu") or "Tidak ada kata pemicu di kamus awal"
+                    lbl_now = orig_ref["label"] or "Belum diverifikasi"
+                    pred_badge = (
+                        f'<span class="tok-chip tok-t">Prediksi MNB: Toxic ({fmt_pct(sel_row["prob_toxic"])})</span>'
+                        if sel_row["pred_label"] == "toxic"
+                        else f'<span class="tok-chip tok-s">Prediksi MNB: Non-Toxic ({fmt_pct(sel_row["prob_non_toxic"])})</span>'
+                    )
 
-                st.markdown(
-                    f"""
-                    <div class="panel-card">
-                      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <strong>{html.escape(sel_row.get('author', ''))}</strong>
-                        <span class="mono-val">Baris #{sel_row['no']} | {sel_row.get('like_count', 0)} suka</span>
-                      </div>
-                      <div style="background:#f4f6f2; border:1px solid #dce2d9; border-radius:8px; padding:12px; font-size:13.5px; line-height:1.55; margin-bottom:10px;">
-                        {html.escape(sel_row.get('komentar_asli', ''))}
-                      </div>
-                      <div style="margin-bottom:8px;">{pred_badge}</div>
-                      <div class="kpi-sub"><strong>Kata pemicu:</strong> {html.escape(pemicu_str)}</div>
-                      <div class="kpi-sub"><strong>Label manual saat ini:</strong> <code>{html.escape(lbl_now)}</code></div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+                    st.markdown(
+                        f"""
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                          <strong>{html.escape(sel_row.get('author', ''))}</strong>
+                          <span class="mono-val">Baris #{sel_row['no']} | {sel_row.get('like_count', 0)} suka</span>
+                        </div>
+                        <div style="background:{PAL['subtle']}; border:1px solid {PAL['border']}; border-radius:8px; padding:12px; font-size:13.5px; line-height:1.55; margin-bottom:10px;">
+                          {html.escape(sel_row.get('komentar_asli', ''))}
+                        </div>
+                        <div style="margin-bottom:8px;">{pred_badge}</div>
+                        <div class="kpi-sub"><strong>Kata pemicu:</strong> {html.escape(pemicu_str)}</div>
+                        <div class="kpi-sub"><strong>Label manual saat ini:</strong> <span class="mono-val">{html.escape(lbl_now)}</span></div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
 
-                st.write("")
-                b1, b2, b3 = st.columns(3)
-                if b1.button("Tandai Toxic", width="stretch", key="btn_mark_tox"):
-                    orig_ref["label"] = "toxic"
-                    st.rerun()
-                if b2.button("Tandai Non-Toxic", width="stretch", key="btn_mark_safe"):
-                    orig_ref["label"] = "non_toxic"
-                    st.rerun()
-                if b3.button("Kosongkan", width="stretch", key="btn_mark_clear"):
-                    orig_ref["label"] = ""
-                    st.rerun()
+                    st.write("")
+                    b1, b2, b3 = st.columns(3)
+                    if b1.button("Tandai Toxic", width="stretch", key="btn_mark_tox"):
+                        orig_ref["label"] = "toxic"
+                        st.rerun()
+                    if b2.button("Tandai Non-Toxic", width="stretch", key="btn_mark_safe"):
+                        orig_ref["label"] = "non_toxic"
+                        st.rerun()
+                    if b3.button("Kosongkan", width="stretch", key="btn_mark_clear"):
+                        orig_ref["label"] = ""
+                        st.rerun()
 
-                st.button(
-                    "Buka di Uji Komentar MNB",
-                    width="stretch",
-                    on_click=_open_in_single_tester,
-                    args=(sel_row.get("komentar_asli", ""),),
-                )
+                    st.button(
+                        "Buka di Uji Komentar MNB",
+                        width="stretch",
+                        on_click=_open_in_single_tester,
+                        args=(sel_row.get("komentar_asli", ""),),
+                    )
 
 # =========================================================================
 # MODUL 3: BATCH CSV & YOUTUBE
 # =========================================================================
 elif page == "Batch CSV & YouTube":
-    st.subheader("Klasifikasi Massal Berkas CSV/Excel & Tautan YouTube")
+    st.markdown("### Klasifikasi Massal Berkas CSV/Excel & Tautan YouTube")
     st.caption(
         "Unggah dataset komentar atau ambil langsung dari URL video YouTube untuk disaring "
         "dan diklasifikasikan menggunakan model Multinomial Naive Bayes aktif."
@@ -916,44 +1156,45 @@ elif page == "Batch CSV & YouTube":
     rows_input, raw_count, source_info = None, 0, ""
 
     with b_left:
-        src_mode = st.radio("Sumber data", ["Unggah CSV / Excel", "Ambil dari URL YouTube"], horizontal=True)
-        apply_filter = st.checkbox(
-            "Terapkan penyaringan Tahap 1 (hapus spam, tautan, emoji murni, duplikat)",
-            value=True,
-        )
+        with st.container(border=True):
+            src_mode = st.radio("Sumber data", ["Unggah CSV / Excel", "Ambil dari URL YouTube"], horizontal=True)
+            apply_filter = st.checkbox(
+                "Terapkan penyaringan Tahap 1 (hapus spam, tautan, emoji murni, duplikat)",
+                value=True,
+            )
 
-        if src_mode == "Unggah CSV / Excel":
-            up_file = st.file_uploader("Berkas komentar (.csv atau .xlsx)", type=["csv", "xlsx", "txt"])
-            custom_col = st.text_input("Nama kolom komentar (opsional)", placeholder="komentar_asli")
-            if up_file and st.button("Proses & Klasifikasikan Batch", type="primary", width="stretch"):
-                try:
-                    rows_input, used_col = read_upload(up_file, custom_col)
-                    source_info = f"Berkas: `{up_file.name}` (kolom: `{used_col}`)"
-                except Exception as exc:
-                    st.error(str(exc))
-        else:
-            yt_url = st.text_input("Tautan atau ID Video YouTube", value="https://www.youtube.com/watch?v=-W8l4tLeLwY")
-            yt_limit = st.selectbox("Batas maksimum komentar", [100, 300, 1000], index=1)
-            if st.button("Ambil & Klasifikasikan Batch", type="primary", width="stretch"):
-                try:
-                    vid = parse_video_id(yt_url)
-                    api_key = os.environ.get("YOUTUBE_API_KEY", "")
-                    if not api_key:
-                        try:
-                            api_key = st.secrets.get("YOUTUBE_API_KEY", "")
-                        except Exception:
-                            api_key = ""
-                    with st.spinner("Mengambil komentar dari YouTube..."):
-                        rows_input = (
-                            fetch_via_youtube_api(vid, api_key=api_key, limit=yt_limit)
-                            if api_key
-                            else fetch_via_downloader(vid, limit=yt_limit)
-                        )
-                    for i, r in enumerate(rows_input, start=1):
-                        r["no"] = i
-                    source_info = f"Video YouTube `{vid}`"
-                except Exception as exc:
-                    st.error(f"Gagal mengambil komentar YouTube: {exc}")
+            if src_mode == "Unggah CSV / Excel":
+                up_file = st.file_uploader("Berkas komentar (.csv atau .xlsx)", type=["csv", "xlsx", "txt"])
+                custom_col = st.text_input("Nama kolom komentar (opsional)", placeholder="komentar_asli")
+                if up_file and st.button("Proses & Klasifikasikan Batch", type="primary", width="stretch"):
+                    try:
+                        rows_input, used_col = read_upload(up_file, custom_col)
+                        source_info = f"Berkas: `{up_file.name}` (kolom: `{used_col}`)"
+                    except Exception as exc:
+                        st.error(str(exc))
+            else:
+                yt_url = st.text_input("Tautan atau ID Video YouTube", value="https://www.youtube.com/watch?v=-W8l4tLeLwY")
+                yt_limit = st.selectbox("Batas maksimum komentar", [100, 300, 1000], index=1)
+                if st.button("Ambil & Klasifikasikan Batch", type="primary", width="stretch"):
+                    try:
+                        vid = parse_video_id(yt_url)
+                        api_key = os.environ.get("YOUTUBE_API_KEY", "")
+                        if not api_key:
+                            try:
+                                api_key = st.secrets.get("YOUTUBE_API_KEY", "")
+                            except Exception:
+                                api_key = ""
+                        with st.spinner("Mengambil komentar dari YouTube..."):
+                            rows_input = (
+                                fetch_via_youtube_api(vid, api_key=api_key, limit=yt_limit)
+                                if api_key
+                                else fetch_via_downloader(vid, limit=yt_limit)
+                            )
+                        for i, r in enumerate(rows_input, start=1):
+                            r["no"] = i
+                        source_info = f"Video YouTube `{vid}`"
+                    except Exception as exc:
+                        st.error(f"Gagal mengambil komentar YouTube: {exc}")
 
     if rows_input is not None:
         raw_count = len(rows_input)
@@ -977,71 +1218,72 @@ elif page == "Batch CSV & YouTube":
         }
 
     with b_right:
-        if not st.session_state.get("batch_results"):
-            st.info("Belum ada proses batch yang dijalankan pada sesi ini.")
-        else:
-            batch_res = st.session_state.batch_results
-            meta = st.session_state.batch_meta
-            tox_cnt = sum(1 for r in batch_res if r["pred_label"] == "toxic")
-            non_cnt = len(batch_res) - tox_cnt
+        with st.container(border=True):
+            if not st.session_state.get("batch_results"):
+                st.info("Belum ada proses batch yang dijalankan pada sesi ini.")
+            else:
+                batch_res = st.session_state.batch_results
+                meta = st.session_state.batch_meta
+                tox_cnt = sum(1 for r in batch_res if r["pred_label"] == "toxic")
+                non_cnt = len(batch_res) - tox_cnt
 
-            st.success(
-                f"{meta['info']} | Mentah: {fmt_int(meta['raw'])} | Tersaring: -{fmt_int(meta['dropped'])} | "
-                f"Diklasifikasi: {fmt_int(meta['processed'])}"
-            )
+                st.success(
+                    f"{meta['info']} | Mentah: {fmt_int(meta['raw'])} | Tersaring: -{fmt_int(meta['dropped'])} | "
+                    f"Diklasifikasi: {fmt_int(meta['processed'])}"
+                )
 
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Diproses", fmt_int(len(batch_res)))
-            m2.metric("Terdeteksi Toxic", fmt_int(tox_cnt))
-            m3.metric("Terdeteksi Non-Toxic", fmt_int(non_cnt))
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Diproses", fmt_int(len(batch_res)))
+                m2.metric("Terdeteksi Toxic", fmt_int(tox_cnt))
+                m3.metric("Terdeteksi Non-Toxic", fmt_int(non_cnt))
 
-            d1, d2 = st.columns(2)
-            d1.download_button(
-                "Unduh Hasil (.xlsx)",
-                build_export_xlsx(batch_res, is_dataset=False),
-                "hasil_klasifikasi_mnb.xlsx",
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                width="stretch",
-                type="primary",
-            )
-            d2.download_button(
-                "Unduh Hasil (.csv)",
-                build_export_csv(batch_res, is_dataset=False),
-                "hasil_klasifikasi_mnb.csv",
-                "text/csv",
-                width="stretch",
-            )
+                d1, d2 = st.columns(2)
+                d1.download_button(
+                    "Unduh Hasil (.xlsx)",
+                    build_export_xlsx(batch_res, is_dataset=False),
+                    "hasil_klasifikasi_mnb.xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    width="stretch",
+                    type="primary",
+                )
+                d2.download_button(
+                    "Unduh Hasil (.csv)",
+                    build_export_csv(batch_res, is_dataset=False),
+                    "hasil_klasifikasi_mnb.csv",
+                    "text/csv",
+                    width="stretch",
+                )
 
-            b_view = st.radio("Filter pratinjau", ["Semua", "Toxic", "Non-Toxic"], horizontal=True)
-            df_batch = pd.DataFrame(
-                [
-                    {
-                        "No": r.get("no", i),
-                        "Penulis": r.get("author", ""),
-                        "Komentar": r.get("komentar_asli", ""),
-                        "Prediksi": "Toxic" if r["pred_label"] == "toxic" else "Non-Toxic",
-                        "P(Toxic)": float(r["prob_toxic"]),
-                    }
-                    for i, r in enumerate(batch_res, start=1)
-                ]
-            )
-            if b_view != "Semua":
-                df_batch = df_batch[df_batch["Prediksi"] == b_view]
-            st.dataframe(
-                df_batch,
-                width="stretch",
-                hide_index=True,
-                height=380,
-                column_config={
-                    "P(Toxic)": st.column_config.ProgressColumn(format="%.2f", min_value=0.0, max_value=1.0)
-                },
-            )
+                b_view = st.radio("Filter pratinjau", ["Semua", "Toxic", "Non-Toxic"], horizontal=True)
+                df_batch = pd.DataFrame(
+                    [
+                        {
+                            "No": r.get("no", i),
+                            "Penulis": r.get("author", ""),
+                            "Komentar": r.get("komentar_asli", ""),
+                            "Prediksi": "Toxic" if r["pred_label"] == "toxic" else "Non-Toxic",
+                            "P(Toxic)": float(r["prob_toxic"]),
+                        }
+                        for i, r in enumerate(batch_res, start=1)
+                    ]
+                )
+                if b_view != "Semua":
+                    df_batch = df_batch[df_batch["Prediksi"] == b_view]
+                st.dataframe(
+                    df_batch,
+                    width="stretch",
+                    hide_index=True,
+                    height=380,
+                    column_config={
+                        "P(Toxic)": st.column_config.ProgressColumn(format="%.2f", min_value=0.0, max_value=1.0)
+                    },
+                )
 
 # =========================================================================
 # MODUL 4: EVALUASI & LATIH ULANG MODEL MNB
 # =========================================================================
 else:
-    st.subheader("Evaluasi Kinerja & Eksperimen Multinomial Naive Bayes")
+    st.markdown("### Evaluasi Kinerja & Eksperimen Multinomial Naive Bayes")
     st.caption(
         "Perbandingan empiris pada data uji terstratifikasi antara MNB Standar dan MNB + TF-IDF + SMOTE "
         "(bebas kebocoran data uji)."
@@ -1091,7 +1333,7 @@ else:
                   <div class="cm-num">{fmt_int(cm['tn'])}</div>
                 </div>
               </div>
-              <div style="margin-top:12px; font-size:12px; color:#5e6b63; line-height:1.55;">
+              <div style="margin-top:12px; font-size:12px; color:{PAL['muted']}; line-height:1.55;">
                 <strong>TP:</strong> {CM_TEXT['tp']}<br/>
                 <strong>FN:</strong> {CM_TEXT['fn']}<br/>
                 <strong>FP:</strong> {CM_TEXT['fp']}<br/>
@@ -1103,49 +1345,50 @@ else:
         )
 
     with e_right:
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Akurasi", fmt_pct(sc["accuracy"]))
-        m2.metric("Presisi Toxic", fmt_pct(sc["precision_toxic"]))
-        m3.metric("Recall Toxic", fmt_pct(sc["recall_toxic"]))
-        m4.metric("F1 Toxic", fmt_pct(sc["f1_toxic"]))
+        with st.container(border=True):
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Akurasi", fmt_pct(sc["accuracy"]))
+            m2.metric("Presisi Toxic", fmt_pct(sc["precision_toxic"]))
+            m3.metric("Recall Toxic", fmt_pct(sc["recall_toxic"]))
+            m4.metric("F1 Toxic", fmt_pct(sc["f1_toxic"]))
 
-        comp_df = pd.DataFrame(
-            [
-                {
-                    "Skenario": ("★ " if cfg["active_scenario"] == k else "") + report["scenarios"][k]["title"],
-                    "Sampel Latih": fmt_int(report["scenarios"][k]["train_samples"]),
-                    "Akurasi": fmt_pct(report["scenarios"][k]["accuracy"]),
-                    "Recall Toxic": fmt_pct(report["scenarios"][k]["recall_toxic"]),
-                    "F1 Toxic": fmt_pct(report["scenarios"][k]["f1_toxic"]),
-                    "Macro F1": fmt_pct(report["scenarios"][k]["macro_f1"]),
-                }
-                for k in ("standard", "smote")
-            ]
-        )
-        st.dataframe(comp_df, width="stretch", hide_index=True)
+            comp_df = pd.DataFrame(
+                [
+                    {
+                        "Skenario": ("★ " if cfg["active_scenario"] == k else "") + report["scenarios"][k]["title"],
+                        "Sampel Latih": fmt_int(report["scenarios"][k]["train_samples"]),
+                        "Akurasi": fmt_pct(report["scenarios"][k]["accuracy"]),
+                        "Recall Toxic": fmt_pct(report["scenarios"][k]["recall_toxic"]),
+                        "F1 Toxic": fmt_pct(report["scenarios"][k]["f1_toxic"]),
+                        "Macro F1": fmt_pct(report["scenarios"][k]["macro_f1"]),
+                    }
+                    for k in ("standard", "smote")
+                ]
+            )
+            st.dataframe(comp_df, width="stretch", hide_index=True)
 
-        total_u = max(1, ds_stats["total_used"])
-        tox_cells = max(1, round((ds_stats["toxic_count"] / total_u) * 100))
-        waffle_cells = "".join(
-            f'<div class="waffle-cell" style="background:{"#e0481b" if i < tox_cells else "#2f9a60"};"></div>'
-            for i in range(100)
-        )
-        st.markdown(
-            f"""
-            <div class="panel-card" style="padding:12px 14px;">
-              <div class="kpi-lbl">Proporsi Dataset Terpakai (100 sel = 100%: {tox_cells}% Toxic, {100 - tox_cells}% Non-Toxic)</div>
-              <div class="waffle-grid">{waffle_cells}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+            total_u = max(1, ds_stats["total_used"])
+            tox_cells = max(1, round((ds_stats["toxic_count"] / total_u) * 100))
+            waffle_cells = "".join(
+                f'<div class="waffle-cell" style="background:{PAL["tox_fill"] if i < tox_cells else PAL["safe_fill"]};"></div>'
+                for i in range(100)
+            )
+            st.markdown(
+                f"""
+                <div style="margin-top:8px;">
+                  <div class="kpi-lbl">Proporsi Dataset Terpakai (100 sel = 100%: {tox_cells}% Toxic, {100 - tox_cells}% Non-Toxic)</div>
+                  <div class="waffle-grid">{waffle_cells}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     st.write("")
     tf = report.get("top_features", {})
     f1, f2 = st.columns(2, gap="large")
     for col_box, key, title, bar_hex in (
-        (f1, "top_toxic", "12 Fitur Kata/Frasa Penciri Kelas Toxic Terkuat", "#e0481b"),
-        (f2, "top_non_toxic", "12 Fitur Kata/Frasa Penciri Kelas Non-Toxic Terkuat", "#2f9a60"),
+        (f1, "top_toxic", "12 Fitur Kata/Frasa Penciri Kelas Toxic Terkuat", PAL["tox_fill"]),
+        (f2, "top_non_toxic", "12 Fitur Kata/Frasa Penciri Kelas Non-Toxic Terkuat", PAL["safe_fill"]),
     ):
         items = tf.get(key) or []
         max_lo = max([float(it["log_odds"]) for it in items] or [1.0])
@@ -1154,7 +1397,7 @@ else:
             <div class="feat-row">
               <div class="feat-head">
                 <span>{html.escape(it['feature'])}</span>
-                <span style="color:#5e6b63;">+{float(it['log_odds']):.2f} ({it['doc_freq']} dok)</span>
+                <span style="color:{PAL['muted']};">+{float(it['log_odds']):.2f} ({it['doc_freq']} dok)</span>
               </div>
               <div class="prob-track" style="height:7px;">
                 <div style="height:100%; width:{min(100, round(float(it['log_odds'])/max_lo*100))}%; background:{bar_hex};"></div>
@@ -1169,54 +1412,55 @@ else:
         )
 
     st.write("")
-    st.markdown("### Konfigurasi Eksperimen & Latih Ulang Model MNB")
-    st.caption(
-        "Uji rasio pembagian data, parameter Laplace smoothing (alpha), efek stopword/stemming Sastrawi, "
-        "atau kunci pelatihan hanya pada label manual yang sudah diverifikasi."
-    )
-    r1, r2, r3, r4 = st.columns(4)
-    tr_label_mode = r1.selectbox(
-        "Sumber Label Pelatihan",
-        ["mixed", "manual_only"],
-        index=0 if cfg["label_mode"] == "mixed" else 1,
-        format_func=lambda v: "Campuran (Manual + Pra-label)" if v == "mixed" else "Hanya Label Manual",
-    )
-    tr_test_size = r2.selectbox(
-        "Rasio Data Latih : Uji",
-        [0.2, 0.3, 0.1],
-        index=[0.2, 0.3, 0.1].index(cfg["test_size"]) if cfg["test_size"] in (0.2, 0.3, 0.1) else 0,
-        format_func=lambda v: {0.2: "80 : 20 (Standar)", 0.3: "70 : 30", 0.1: "90 : 10"}[v],
-    )
-    tr_alpha = r3.number_input("Laplace Smoothing (alpha)", min_value=0.05, max_value=3.0, value=float(cfg["alpha_opt"]), step=0.05)
-    tr_active = r4.selectbox(
-        "Model Aktif untuk Prediksi",
-        ["smote", "standard"],
-        index=0 if cfg["active_scenario"] == "smote" else 1,
-        format_func=lambda v: "MNB + TF-IDF & SMOTE" if v == "smote" else "MNB Standar (Tanpa SMOTE)",
-    )
+    with st.container(border=True):
+        st.markdown("**Konfigurasi Eksperimen & Latih Ulang Model MNB**")
+        st.caption(
+            "Uji rasio pembagian data, parameter Laplace smoothing (alpha), efek stopword/stemming Sastrawi, "
+            "atau kunci pelatihan hanya pada label manual yang sudah diverifikasi."
+        )
+        r1, r2, r3, r4 = st.columns(4)
+        tr_label_mode = r1.selectbox(
+            "Sumber Label Pelatihan",
+            ["mixed", "manual_only"],
+            index=0 if cfg["label_mode"] == "mixed" else 1,
+            format_func=lambda v: "Campuran (Manual + Pra-label)" if v == "mixed" else "Hanya Label Manual",
+        )
+        tr_test_size = r2.selectbox(
+            "Rasio Data Latih : Uji",
+            [0.2, 0.3, 0.1],
+            index=[0.2, 0.3, 0.1].index(cfg["test_size"]) if cfg["test_size"] in (0.2, 0.3, 0.1) else 0,
+            format_func=lambda v: {0.2: "80 : 20 (Standar)", 0.3: "70 : 30", 0.1: "90 : 10"}[v],
+        )
+        tr_alpha = r3.number_input("Laplace Smoothing (alpha)", min_value=0.05, max_value=3.0, value=float(cfg["alpha_opt"]), step=0.05)
+        tr_active = r4.selectbox(
+            "Model Aktif untuk Prediksi",
+            ["smote", "standard"],
+            index=0 if cfg["active_scenario"] == "smote" else 1,
+            format_func=lambda v: "MNB + TF-IDF & SMOTE" if v == "smote" else "MNB Standar (Tanpa SMOTE)",
+        )
 
-    c_opt1, c_opt2, c_opt3 = st.columns([1.4, 1.1, 1.3])
-    tr_stop = c_opt1.checkbox("Stopword Removal Sastrawi (Jaga Negasi)", value=bool(cfg["use_stopwords"]))
-    tr_stem = c_opt2.checkbox("Stemming Sastrawi", value=bool(cfg["use_stemming"]))
-    if c_opt3.button("Latih & Perbarui Model", type="primary", width="stretch"):
-        if not dataset_rows:
-            st.error("Dataset tidak tersedia untuk pelatihan ulang.")
-        else:
-            try:
-                tmp_dir = st.session_state.setdefault("retrain_dir", tempfile.mkdtemp(prefix="mnb_st_"))
-                with st.spinner("Melatih ulang model Multinomial Naive Bayes..."):
-                    train_and_evaluate(
-                        dataset_rows,
-                        label_mode=tr_label_mode,
-                        test_size=float(tr_test_size),
-                        alpha_opt=float(tr_alpha),
-                        use_stopwords=bool(tr_stop),
-                        use_stemming=bool(tr_stem),
-                        active_scenario=tr_active,
-                        model_dir=tmp_dir,
-                    )
-                    st.session_state.active_classifier = MNBClassifierService(model_dir=tmp_dir)
-                st.success("Model berhasil dilatih ulang dan diaktifkan pada sesi ini.")
-                st.rerun()
-            except ValueError as exc:
-                st.error(str(exc))
+        c_opt1, c_opt2, c_opt3 = st.columns([1.4, 1.1, 1.3])
+        tr_stop = c_opt1.checkbox("Stopword Removal Sastrawi (Jaga Negasi)", value=bool(cfg["use_stopwords"]))
+        tr_stem = c_opt2.checkbox("Stemming Sastrawi", value=bool(cfg["use_stemming"]))
+        if c_opt3.button("Latih & Perbarui Model", type="primary", width="stretch"):
+            if not dataset_rows:
+                st.error("Dataset tidak tersedia untuk pelatihan ulang.")
+            else:
+                try:
+                    tmp_dir = st.session_state.setdefault("retrain_dir", tempfile.mkdtemp(prefix="mnb_st_"))
+                    with st.spinner("Melatih ulang model Multinomial Naive Bayes..."):
+                        train_and_evaluate(
+                            dataset_rows,
+                            label_mode=tr_label_mode,
+                            test_size=float(tr_test_size),
+                            alpha_opt=float(tr_alpha),
+                            use_stopwords=bool(tr_stop),
+                            use_stemming=bool(tr_stem),
+                            active_scenario=tr_active,
+                            model_dir=tmp_dir,
+                        )
+                        st.session_state.active_classifier = MNBClassifierService(model_dir=tmp_dir)
+                    st.success("Model berhasil dilatih ulang dan diaktifkan pada sesi ini.")
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
